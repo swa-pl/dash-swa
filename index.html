@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dash SWA · Grupo PL</title>
+<meta name="claude:search" content="Painel de vendas de uma rede de lojas de varejo: venda do dia da rede contra a meta, comparação com ano passado e semana passada, indicadores (TKM, P.A., fluxo, conversão) e ranking das lojas. Ao tocar numa loja abre o detalhe com ranking das vendedoras, hora a hora, disparos de CRM e peças vendidas; no fim, o acumulado do mês. Visual de cartões claros com destaque escuro e valores em dourado, pensado para celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#13110e);--card:light-dark(#fffdf9,#1d1a16);--ink:light-dark(#1d1b18,#f1ece4);--mut:light-dark(#77716a,#a59d92);--line:light-dark(#e9e3d9,#2f2a24);--gold:#c9a45c;--gold2:light-dark(#a8823c,#d8b672);--good:light-dark(#2f7a4f,#6cc08e);--bad:light-dark(#b0532c,#e08a62);--meta:light-dark(#1d1b18,#f1ece4);--super:#3f8f7d;--pill:light-dark(#f6e3d4,#3a2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+main{max-width:760px;margin:0 auto;padding:12px 14px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 0 var(--line)}
+h2{font:500 12px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+h2 small{font:400 12px Poppins,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut)}
+.mut{color:var(--mut)}.good{color:var(--good)}.bad{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+html{scroll-padding-top:90px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;max-width:760px;margin:0 auto;padding:10px 14px 0}
+.top{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 0 var(--line)}
+.brand b{display:block;font:500 22px/1 Lora,serif;letter-spacing:.04em}
+.brand span{font:500 9px Jost,sans-serif;letter-spacing:.24em;color:var(--mut)}
+.upd{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#3aa365;flex:none}
+</style>
+<header><div class="top">
+  <div class="brand"><b>SWAROVSKI</b><span id="brandsub">GRUPO PL · 18 LOJAS</span></div>
+  <div class="upd"><i class="dot"></i><span id="upd">Carregando…</span></div>
+</div></header>
+
+<main id="rede">
+
+<style>
+.hero{background:radial-gradient(circle at 85% 70%,#4a3d2b 0,#1f1b16 55%,#171410 100%);color:#f4eee4;border-radius:18px;padding:20px}
+.hero .k{font:500 11px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font:400 clamp(24px,6vw,34px)/1.15 Poppins,sans-serif;margin:8px 0}
+.hero h1 em{font:italic 500 1.05em Lora,serif;color:var(--gold)}
+.hero p{margin:4px 0;font-size:14px;color:#d8d0c3}
+.hero p b{color:#fff}
+.chip{display:inline-flex;gap:8px;align-items:center;background:#ffffff14;border-radius:99px;padding:6px 12px;font-size:13px;margin-top:10px}
+</style>
+<section class="hero" id="aovivo">
+  <div class="k" id="hk">Fechamento</div>
+  <h1>A rede vendeu <em id="hv">—</em></h1>
+  <p id="hm"></p>
+  <p id="hh"></p>
+  <div class="chip"><i class="dot"></i><span id="hu"></span></div>
+</section>
+
+<style>
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font:500 clamp(26px,7vw,34px) Poppins,sans-serif}
+.big em{font:italic 500 26px Lora,serif;color:var(--gold2)}
+.bar{position:relative;height:12px;border-radius:99px;background:var(--line);margin:18px 0 14px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#c9a45c,#b98e45)}
+.bar s{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px}
+.lg{display:flex;align-items:center;gap:10px}
+.lg::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c)}
+.r{text-align:right}.r b{display:block}.r small{font-size:12px}
+.sub{font:500 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 4px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.kpi{padding:14px 4px 14px 0;border-top:1px solid var(--line)}
+.kpi:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}
+.kpi:nth-child(-n+2){border-top:0}
+.kpi small{font:500 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.kpi b{display:block;font:500 26px Poppins,sans-serif;margin:2px 0}
+.kpi span{font-size:12.5px}
+</style>
+<section class="card" id="hoje">
+  <h2><span><i class="dot" style="display:inline-block;background:#e07a6a;margin-right:6px"></i>Rede · vendido hoje</span><small id="hojeinfo"></small></h2>
+  <div class="big"><b class="num" id="tv">—</b><em id="tp"></em><span class="mut">da meta do dia</span></div>
+  <div class="bar" id="bar"></div>
+  <div id="metas"></div>
+  <div class="sub">Comparação</div>
+  <div id="comp"></div>
+</section>
+<section class="card"><div class="kpis" id="kpis"></div><p class="mut" id="kpinota" style="font-size:12px;margin:10px 0 0"></p></section>
+
+<style>
+.lj{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lj:first-of-type{border-top:0}
+.lj:hover,.lj:focus-visible{background:color-mix(in srgb,var(--line) 45%,transparent);outline:none}
+.pos{font:500 16px Lora,serif;color:var(--gold2);text-align:center}
+.nm{font-weight:500}.ln{font-size:12.5px;color:var(--mut)}
+.pg{height:4px;border-radius:99px;background:var(--line);margin:6px 0 4px}.pg i{display:block;height:100%;border-radius:99px;background:#a5612f}
+.pg i.ok{background:var(--super)}
+.pc{font-size:12px;background:var(--pill);border-radius:99px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.chev{color:var(--mut);margin-left:4px}
+</style>
+<section class="card" id="lojas">
+  <h2>Ranking das lojas <small>% da meta do dia · toque para abrir</small></h2>
+  <div id="rkl"></div>
+</section>
+
+<style>
+.hz{display:flex;gap:4px;align-items:flex-end;height:190px;padding-top:22px;border-bottom:1px solid var(--line)}
+.hz div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.hz i{width:72%;max-width:34px;border-radius:4px 4px 0 0;background:var(--ink);min-height:2px}
+.hz em{font:normal 10.5px Poppins,sans-serif;color:var(--mut);margin-bottom:3px;white-space:nowrap}
+.hx{display:flex;gap:4px}.hx span{flex:1;text-align:center;font-size:11px;color:var(--mut);padding-top:5px}
+</style>
+<section class="card" id="horas">
+  <h2>Hora a hora da rede <small>soma das 18 lojas</small></h2>
+  <div class="hz" id="hz"></div><div class="hx" id="hx"></div>
+</section>
+
+<style>
+.mini{display:flex;gap:0;align-items:flex-end;height:120px;padding-top:18px;border-bottom:1px solid var(--line);margin-top:6px;position:relative}
+.mini .ly{position:absolute;left:0;top:18px;width:100%;height:calc(100% - 18px);pointer-events:none;overflow:visible}
+.mini .dot{position:absolute;width:5px;height:5px;margin:0 0 -2.5px -2.5px;border-radius:50%;background:#6b6b6b;box-shadow:0 0 0 1.5px var(--card,#fff);pointer-events:none}
+.dlg{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin-top:8px}.dlg span{display:flex;align-items:center;gap:5px}.dlg .sb{width:10px;height:10px;border-radius:2px;background:var(--gold)}.dlg .sl{width:14px;height:2px;background:#6b6b6b}
+.dres{font-size:12px;color:var(--mut);margin-top:6px}.dres b{color:var(--ink);font-weight:500}
+.mini div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;padding:0 1.5px;min-width:0}
+.mini i{width:80%;border-radius:3px 3px 0 0;background:var(--gold);min-height:2px}
+.mini i.hj{background:var(--ink)}
+.mini em{font:normal 9.5px Poppins,sans-serif;color:var(--mut);margin-bottom:2px;white-space:nowrap}
+.minx{display:flex;gap:0}.minx span{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--mut);padding-top:4px;line-height:1.25}.minx small{display:block;font-size:9.5px;color:var(--mut);opacity:.85}.minx .dom,.minx .dom small{color:var(--ink);font-weight:500;opacity:1}
+.mv{border-top:1px solid var(--line);padding:13px 0}
+.mv:first-child{border-top:0}
+.mv .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+</style>
+<section class="card" id="mes">
+  <h2>Acumulado do mês <small id="mesinfo"></small></h2>
+  <div class="big"><b class="num" id="mv">—</b><em id="mp"></em><span class="mut">da meta do mês</span></div>
+  <div class="bar" id="mbar"></div>
+  <div id="mmetas"></div>
+  <div class="kpis" id="mkpis" style="margin-top:6px"></div>
+  <div class="sub">Venda da rede por dia</div>
+  <div class="dlg"><span><i class="sb"></i>2026</span><span><i class="sl"></i>2025 (mesmos dias, lojas que já existiam)</span></div>
+  <div class="mini" id="mini"></div><div class="minx" id="minx"></div><div class="dres" id="mres"></div>
+  <div class="sub">Por loja</div>
+  <div id="mlojas"></div>
+  <p class="mut" style="font-size:12px;margin:10px 0 0">Conversão = vendas ÷ entradas da Virtual Gate. Villa Lobos e Jardim Sul não têm contador.</p>
+</section>
+
+<style>
+.foot{font-size:12px;color:var(--mut);text-align:center;margin:4px 0}
+</style>
+<p class="foot" id="fonte"></p>
+</main>
+
+<style>
+#det{display:none;max-width:760px;margin:0 auto;padding:12px 14px;gap:14px}
+body.det #det{display:grid}body.det #rede{display:none}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Poppins,sans-serif;cursor:pointer;justify-self:start}
+.back:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0)}
+.av b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pill);font:500 15px Lora,serif}
+.av sup{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1d1b18;font:600 10px Poppins,sans-serif;border-radius:99px;padding:2px 6px}
+.vd{border-top:1px solid var(--line);padding:12px 0}
+.vd:first-of-type{border-top:0}
+.vd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.vd summary::-webkit-details-marker{display:none}
+.vd ul{margin:10px 0 0 64px;padding:0;list-style:none;font-size:13px}
+.vd li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px dashed var(--line)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it .d{font-size:14px}.it .m{font-size:12px;color:var(--mut)}
+.it .r s{font-size:12px;color:var(--mut);display:block}
+.off{font-size:11px;color:var(--bad);background:var(--pill);border-radius:4px;padding:0 5px;margin-right:4px}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tot small{font:500 10.5px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.tot b{display:block;font-size:18px;font-weight:500}
+.cat{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.cat i{height:10px;border-radius:3px;background:var(--gold)}
+.aviso{font-size:13px;background:var(--pill);border-radius:12px;padding:10px 12px;margin:0}
+</style>
+<div id="det">
+  <button class="back" id="voltar" type="button">← Voltar para a rede</button>
+  <section class="hero" id="d-aovivo">
+    <div class="k" id="dk"></div>
+    <h1><span id="dn"></span> vendeu <em id="dv">—</em></h1>
+    <p id="dm"></p>
+    <p id="dpos"></p>
+  </section>
+  <p class="aviso" id="daviso" hidden></p>
+  <section class="card" id="d-hoje">
+    <h2>Hoje · vendido</h2>
+    <div class="big"><b class="num" id="dtv">—</b><em id="dtp"></em><span class="mut">da meta</span></div>
+    <div class="bar" id="dbar"></div>
+    <div id="dmetas"></div>
+    <div class="sub">Comparação</div>
+    <div id="dcomp"></div>
+  </section>
+  <section class="card"><div class="kpis" id="dkpis"></div></section>
+  <section class="card" id="d-ranking">
+    <h2>Ranking das vendedoras <small>vendido hoje</small></h2>
+    <div id="drk"></div>
+  </section>
+  <section class="card" id="d-horas">
+    <h2>Hora a hora</h2>
+    <div class="hz" id="dhz"></div><div class="hx" id="dhx"></div>
+  </section>
+  <section class="card" id="d-dito">
+    <h2>Disparos de hoje <small id="dditoinfo"></small></h2>
+    <div id="ddt"></div>
+  </section>
+  <section class="card" id="d-saiu">
+    <h2>O que saiu hoje <small id="dsaiuinfo"></small></h2>
+    <div id="dits"></div>
+    <div class="tot" id="dtot"></div>
+    <p class="mut" style="font-size:12px;margin:8px 0 0">Soma das peças vendidas, sem descontar as trocas abaixo.</p>
+    <div class="sub">Trocas e devoluções</div>
+    <div id="dtrocas"></div>
+    <div class="sub">Por categoria</div>
+    <div id="dcats"></div>
+    <div class="sub">Coleções <small class="mut" style="text-transform:none;letter-spacing:0">peças</small></div>
+    <div id="dcols"></div>
+  </section>
+  <section class="card" id="d-mes">
+    <h2>Acumulado do mês <small id="dmesinfo"></small></h2>
+    <div class="big"><b class="num" id="dmv">—</b><em id="dmp"></em><span class="mut">da meta do mês</span></div>
+    <div class="bar" id="dmbar"></div>
+    <div id="dmmetas"></div>
+    <div class="kpis" id="dmkpis" style="margin-top:6px"></div>
+    <div class="sub">Venda por dia</div>
+    <div class="dlg" id="dlg2"><span><i class="sb"></i>2026</span><span><i class="sl"></i>2025 (mesmos dias)</span></div>
+    <div class="mini" id="dmini"></div><div class="minx" id="dminx"></div><div class="dres" id="dres"></div>
+    <div class="sub">Por vendedora</div>
+    <div id="dmvend"></div>
+  </section>
+</div>
+
+<style>
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:99px;padding:6px;display:flex;gap:2px;box-shadow:0 6px 24px #0002;z-index:6}
+nav a{width:46px;height:44px;display:grid;place-items:center;color:var(--ink);border-radius:99px}
+nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav .dn{display:none}body.det nav .dn{display:grid}body.det nav .rn{display:none}
+</style>
+<nav aria-label="Seções">
+  <a class="rn" href="#aovivo" aria-label="Ao vivo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></a>
+  <a class="rn" href="#hoje" aria-label="Rede hoje"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 10l2-5h14l2 5M10 20v-5h4v5"/></svg></a>
+  <a class="rn" href="#lojas" aria-label="Ranking das lojas"><svg viewBox="0 0 24 24"><path d="M4 20V13h5v7M9 20V8h6v12M15 20v-9h5v9"/></svg></a>
+  <a class="rn" href="#horas" aria-label="Hora a hora"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></a>
+  <a class="rn" href="#mes" aria-label="Mês"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></a>
+  <a class="dn" href="#rede" data-back aria-label="Voltar para a rede"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <a class="dn" href="#d-ranking" data-go aria-label="Ranking das vendedoras"><svg viewBox="0 0 24 24"><path d="M4 20V13h5v7M9 20V8h6v12M15 20v-9h5v9"/></svg></a>
+  <a class="dn" href="#d-horas" data-go aria-label="Hora a hora"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></a>
+  <a class="dn" href="#d-dito" data-go aria-label="Disparos"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></a>
+  <a class="dn" href="#d-saiu" data-go aria-label="O que saiu"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg></a>
+  <a class="dn" href="#d-mes" data-go aria-label="Mês da loja"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></a>
+</nav>
+
+<script type="application/json" id="config">
+{
+  "tkm": 1600,
+  "pa": 1.7,
+  "conversao": 0.12,
+  "disparosDia": 20,
+  "horarios": {"semana": ["09:00", "22:00"], "domingo": ["13:00", "21:00"]},
+  "fechadoEm": ["2026-12-25", "2027-01-01"],
+  "ly2025": {"1":[7669,5208,35846,14944,7512,27721,8989,7734,15104,24599,37859,23858,17190,10910,44380,21066,37173,25033,58816,23348,20729,61107,87709,51818,0,47385,11589,5255,10887,10513,8654],"2":[9389,11860,8877,5976,7887,3665,5634,25412,12072,6681,14671,16348,26049,5310,6629,23281,10971,16482,43166,53548,32301,29053,44189,57176,0,6243,13658,3352,6456,6193,0],"3":[8382,399,5447,9997,20381,7595,4738,10428,9428,11793,9123,8425,17336,1523,13377,9070,7419,6544,20683,22865,29221,43862,44534,25656,0,9924,10319,5243,6523,9337,4959],"7":[6286,2998,9727,4516,10124,1398,6078,1490,930,11388,2289,9118,13600,2297,11579,19186,6753,12392,22967,18633,14429,29471.99,31536,44405,0,8809,6130,8048,12412,16075,0],"9":[6075,12225,4476,6229,10720,9944,14571,36643,8483,18598,21849,20313,15811,20920,17180,36495,26921,39524,18515.4,38375,13942,47426.2,67957.9,39563,0,23844,8305.4,12080,5696,5979,1965],"11":[4279,29982,14100,8256,25603,18439,3388,22732.1,13850.45,19739.08,23189.01,12652.02,13653,3514.01,18362.01,17290.02,18309,21128.02,21338.82,23522.01,23608,25300.01,64740.21,21951,0,15958.05,12948.1,4245,13187.9,15588.01,6418],"12":[5500,4247,3546.2,20003.1,3534.1,15932.1,9053,15757,2967,24596.2,14241,18651,21952,7984.5,9381,9563,16472,10696,29403.1,8852,24223,25264,44085.35,21310,0,2609,4247,3179,16310,2192.05,6871.6],"13":[21010.4,17467.6,7030.2,4104,1639,11777,287,10508.6,10902.5,21109.05,17811.15,23294,15732.5,5103,12384.65,20421,8315.05,19743,25169,10803.6,10082.1,26966.1,34588.5,20285.1,0,5770,1908,3300,15344.1,1381,0],"14":[8008,9253,5477.2,8324,4768.1,21688.5,5124.2,10989,1619,3784.4,14769.5,2327,7910,19897,10578,9467.9,14615,13101,14061,20785,7956,31116,30108,41066,0,3899,8881.6,2613,2138,8376,11233],"15":[1619,9653,5398,13687,13204,16127,4298,4890,18010,10282,10039,8704,12183,1495,1247,18222,8513,19753,16805,18127,8845,22927,29669,33094,0,8604,723,3997,8889,11421,4768],"16":[5413,8626,3509,4345,29146.15,6654,10863,5712,7320,11667,5432,16404.6,36466.2,4145,23413,16771.1,16661,23632.4,22169,29557,22308.5,42558.1,29007,49347,0,18722,15688.3,6570,18109.6,28644.4,13178],"17":[3766,21697,9282,8378,9500.15,6782,1490,16305,13772,33113,4295,19975,8743,7265,9480,17404,14501,18254,32043,35226,17697,32657,40682,41576,0,14939,7104,6497,11563,13984,9567],"18":[4734,10124,6241,3087,17281,0,620,3295,5645,4926,16335,11213,5418,1128,14835,2996,5411,808,17441,17711,15246,17110,24676,10946,0,1909,0,1290,1290,11057,0]},
+  "pesos": {
+    "2026-12-17": 4.58, "2026-12-18": 5.08, "2026-12-19": 5.82, "2026-12-20": 3.58,
+    "2026-12-21": 5.79, "2026-12-22": 6.59, "2026-12-23": 8.90, "2026-12-24": 5.01,
+    "2026-12-25": 0, "2026-12-26": 2.16, "2026-12-27": 1.22, "2026-12-28": 1.49,
+    "2026-12-29": 1.37, "2026-12-30": 1.21, "2026-12-31": 0.36
+  }
+}
+</script>
+
+<script type="application/json" id="dados">
+{"dia":"2026-12-22","atualizado":"2026-12-22T12:44:00-03:00","anoPassado":"2025-12-23","compTxt":"até 12h","lojas":[{"c":"1","nome":"Flamboyant","meta":950000,"hist":true,"fluxoMesBase":2500,"fluxo":20,"fluxoMes":2520},{"c":"2","nome":"Salvador","meta":600000,"hist":true,"fluxoMesBase":1867,"fluxo":24,"fluxoMes":1891},{"c":"3","nome":"Belém","meta":450000,"hist":true,"fluxoMesBase":1816,"fluxo":9,"fluxoMes":1825},{"c":"15","nome":"Goiânia","meta":410000,"hist":true,"fluxoMesBase":2089,"fluxo":0,"fluxoMes":2089,"aviso":"A Virtual Gate ainda não registrou entradas hoje nesta loja."},{"c":"17","nome":"Floripa","meta":550000,"hist":true,"fluxoMesBase":1713,"fluxo":22,"fluxoMes":1735},{"c":"18","nome":"Joinville","meta":350000,"hist":true,"fluxoMesBase":1496,"fluxo":19,"fluxoMes":1515},{"c":"21","nome":"Beiramar","meta":300000,"hist":false,"fluxoMesBase":2058,"fluxo":17,"fluxoMes":2075},{"c":"11","nome":"Ribeirão","meta":600000,"hist":true,"fluxoMesBase":3084,"fluxo":36,"fluxoMes":3120},{"c":"12","nome":"Sorocaba","meta":460000,"hist":true,"fluxoMesBase":1939,"fluxo":15,"fluxoMes":1954},{"c":"9","nome":"Campinas","meta":650000,"hist":true,"fluxoMesBase":5628,"fluxo":30,"fluxoMes":5658},{"c":"7","nome":"Rio Preto","meta":410000,"hist":true,"fluxoMesBase":1745,"fluxo":24,"fluxoMes":1769},{"c":"13","nome":"São Caetano","meta":450000,"hist":true,"fluxoMesBase":2225,"fluxo":0,"fluxoMes":2225,"aviso":"A Virtual Gate ainda não registrou entradas hoje nesta loja."},{"c":"14","nome":"Santos","meta":420000,"hist":true,"fluxoMesBase":1537,"fluxo":5,"fluxoMes":1542},{"c":"16","nome":"Jundiaí","meta":650000,"hist":true,"fluxoMesBase":1683,"fluxo":0,"fluxoMes":1683,"aviso":"A Virtual Gate ainda não registrou entradas hoje nesta loja."},{"c":"19","nome":"São José","meta":350000,"hist":false,"fluxoMesBase":1923,"fluxo":17,"fluxoMes":1940},{"c":"20","nome":"Mogi","meta":410000,"hist":false,"fluxoMesBase":903,"fluxo":7,"fluxoMes":910},{"c":"23","nome":"Villa Lobos","meta":480000,"hist":false,"fluxoMesBase":null,"fluxo":null,"fluxoMes":null,"aviso":"Sem contador da Virtual Gate."},{"c":"22","nome":"Jardim Sul","meta":340000,"hist":false,"fluxoMesBase":null,"fluxo":null,"fluxoMes":null,"aviso":"Sem contador da Virtual Gate."}],"dito":{},"mvx":{"1":{"v":{"2":null,"243":"Iolanda","264":null,"341":"Tâmara","354":"Michele","480":"Graziellen","509":"Isabella"},"it":[[16661,"243",11,"UNA:PE STUD PAVE WHITE/RHS",1,729,729],[16664,"243",11,"UNA:CONJUNTO ALL AROUND CRY/RHS",1,3060,3400],[16666,"354",12,"RE MATRIX:ANEL CRY/RHS 55",1,729,729],[16662,"509",11,"SUBLIMA:BRINCOS DE PRESSAO SP DC WHI/RHS",1,999,999],[16663,"509",11,"MATRIX:BRINCOS DE PRESSAO MN HOOP CRE/GO",1,479,479],[16665,"509",12,"CHROMA:PEND PEAR GRE/GOS",1,829,829]],"hr":[0,0,5267,1558,0,0,0,0,0,0,0,0,0],"d":[16107,14758,17036,19337,22526,11273,10720,17575,15147,15626,23154,30752,14900,21951,22731,64932,28779,38267,41551,38271,57502,6825],"mv":{"2":[0,6,6],"243":[146121.0,80,115],"264":[-729,0,0],"341":[85215.0,43,85],"354":[154484.0,77,127],"480":[60919.0,47,61],"509":[103710.0,69,85]},"mvBase":{"2":[0,6,6],"243":[142332.0,78,113],"264":[-729,0,0],"341":[85215.0,43,85],"354":[153755.0,76,126],"480":[60919.0,47,61],"509":[101403.0,66,82]},"spH":[0,1890,3700,0,5661,3448,4508,0,3380,3503,699,0,0],"lyH":[0,11048,0,0,3699,16593,19043,4574,14359,2769,4095,10239,1290],"sp":5590,"ly":11048},"2":{"v":{"2":null,"294":"Liz","297":"Cleo","430":"Aline","526":"Jaqueline","264":null},"it":[[16733,"297",12,"MP CHROMA:PEND PEAR FANBL/GOS",1,779,829],[16733,"297",12,"MP CHROMA:BRINCOS DE PRESSAO MN HOOP DRO",1,879,929],[16729,"430",10,"RE MATRIX:TN S NEW WHITE/RHS M",1,2300,1890],[16729,"430",10,"MATRIX:BRINCOS DE PRESSAO MN HOOP MATRIX",1,399,399],[16730,"430",10,"MILLENIA:ANEL OPEN MUL/GOS 52",1,979,979],[16730,"430",10,"MILLENIA:PULSEIRA OPEN MUL/GOS S",1,1690,1690],[16730,"430",10,"MATRIX:COLAR WHI/RHS",1,1690,1690],[16731,"526",11,"STILLA:BRINCOS DE PRESSAO STUD CZWH/RHS",1,479,479]],"hr":[0,7058,479,1658,0,0,0,0,0,0,0,0,0],"d":[10030,4479,451,13431,4530,8897,20592,4220,10726,24950,8045,15910,13849,21162,23009,42742,49408,7496,26922,21707,37032,9195],"mv":{"2":[-899,8,21],"294":[73372.0,47,75],"297":[122669.0,57,97],"430":[113791.0,71,108],"526":[69850.0,49,70],"264":[0,1,5]},"mvBase":{"2":[-899,8,21],"294":[73372.0,47,75],"297":[121011.0,56,95],"430":[106733.0,69,103],"526":[69371.0,48,69],"264":[0,1,5]},"spH":[0,0,0,50,0,4709,1689,929,1640,2233,0,10259,0],"lyH":[0,1897,5399,3779,3588,0,12184,4198,1398,1150,0,0,5389],"sp":0,"ly":7296},"3":{"v":{"345":"Rute","377":"Diuza","485":"Camila","541":"Layane"},"it":[[272,"345",10,"DEXTERA:MB STS/WHITE/STS",1,2600,2600],[273,"345",10,"2026 CAPSULE:ANGELIC CRY/RHS",1,1900,1690],[274,"485",11,"GEMA:BRINCOS DE PRESSAO ASYMMETRICAL MUL",1,1190,1190],[276,"541",12,"RE MATRIX:ANEL COCR CRY/GOS 50",1,699,629]],"hr":[0,4500,1190,699,0,0,0,0,0,0,0,0,0],"d":[4150,3490,13427,8016,21433,4790,17349,24931,16889,2699,10808,18157,15645,22299,16313,4917,16188,11417,21123.2,17242,35915,6389],"mv":{"345":[86470.0,49,73],"377":[82320.2,43,67],"485":[97845.0,57,88],"541":[46952.0,29,46]},"mvBase":{"345":[81970.0,47,71],"377":[82320.2,43,67],"485":[96655.0,56,87],"541":[46253.0,28,45]},"spH":[0,0,0,2428,0,2100,1490,5398,0,3100,448,499,850],"lyH":[0,899,1597,4198,1898,4997,0,7388,8596,0,2888,1498,8575],"sp":0,"ly":2496},"7":{"v":{"160":"Paloma","402":"Ana","443":"Fellipe","465":"Pablo"},"it":[[787,"160",12,"RE MESMERA:PULSEIRA DB CRY/RHS M",1,2500,2500],[787,"160",12,"RE MESMERA:CONJUNTO CZWH/RHS",1,2800,2800],[787,"160",12,"UNA:COLAR RND CRY/RHS",1,1400,1890]],"hr":[0,0,0,6700,0,0,0,0,0,0,0,0,0],"d":[0,3258,6427,6078,2766,0,0,6229,7174,20575,4975,6066,1727,14986,7982,24629,6347,14113,6190,13467,14051,6700],"mv":{"160":[52294,16,41],"402":[42867.0,34,43],"443":[36664.0,26,34],"465":[41915.0,30,55]},"mvBase":{"160":[45594,15,38],"402":[42867.0,34,43],"443":[36664.0,26,34],"465":[41915.0,30,55]},"spH":[0,0,1835,687.4,0,0,1160,249,1190,0,629,2669,0],"lyH":[0,0,2189,8268,0,1290,0,0,3131,13590,2089,0,0],"sp":1835,"ly":2189},"9":{"v":{"371":"Joyce","372":"Gabriele","374":"Daniela","460":"Giovana","504":"Leticia","528":"Laisla"},"it":[[2352,"372",10,"HYPERBOLA:ANEL 2 ROW WHITE/RHS 60",1,979,979],[2352,"372",10,"MP ONLY:PULSEIRA FANPL/GOS",1,729,729],[2352,"372",10,"IMBER:ALL ARD CRY/GOS",1,1490,1490],[3479,"372",null,"UNA:PE DROP PV WHITE/ROS",-1,979,979],[3479,"372",null,"UNA:PULSEIRA CRY/ROS M",-1,1690,1690],[2353,"374",11,"2026 CAPSULE:ANGELIC CRY/RHS",1,1690,1690],[2356,"374",12,"IDYLLIA:AMULETO PEQUENO WATERMELON MUL/G",1,479,479],[2356,"374",12,"IDYLLIA:AMULETO PEQUENO HEART PIN/GOS",1,549,549],[2354,"504",11,"MP MAGIC:PEND WHITE/GOS",1,929,929],[2354,"504",11,"MP MAGIC:BRINCOS DE PRESSAO WHITE/GOS",1,629,629],[2355,"504",11,"HYPERBOLA:BRINCOS DE PRESSAO WHITE/RHS",1,829,829]],"hr":[0,3198,4077,1028,0,0,0,0,0,0,0,0,0],"d":[11428,21480,12005,14867,15883,11332,12970,12353,13273,28031,21600,42438,25487,7927,34243,36523,37806,42431.05,49102.6,28193,38778.7,5634],"mv":{"371":[-1190,0,0],"372":[144593.5,97,145],"374":[127413.2,62,126],"460":[122466.4,65,100],"504":[95411.25,58,79],"528":[35091.0,24,36]},"mvBase":{"371":[-1190,0,0],"372":[144064.5,96,142],"374":[124695.2,60,123],"460":[122466.4,65,100],"504":[93024.25,56,76],"528":[35091.0,24,36]},"spH":[0,0,1458,4319,1690,2800,20632,0,829,2222,629,0,0],"lyH":[0,2877,4498,7766,3867.2,2289,3300,10828.2,3999,1966.1,5879,11764,8125.4],"sp":1458,"ly":7375},"11":{"v":{"2":null,"328":"Tamiris","477":"Ana","503":"Thereza","514":"Katia","544":"Adriana"},"it":[[2965,"328",11,"IDYLLIA:BRINCOS DE PRESSAO CRY/RHS",1,629,629],[2966,"503",11,"TEDDY:PEND HRT LROS/ROS",1,1190,1190],[2966,"503",11,"MESMERA:BRINCOS DE PRESSAO LD CRY/RHS",1,1290,1290]],"hr":[0,0,3109,0,0,0,0,0,0,0,0,0,0],"d":[12985,15274,14545,14919,14614,8345,36963,19504,6577,13137,15116,25206,25392,24160,27931,23879,12739,24540.1,27302.2,17042.05,39484.9,3109],"mv":{"2":[-479,3,3],"328":[75931.15,49,63],"477":[46093.55,31,49],"503":[128503.95,77,103],"514":[73587.5,45,76],"544":[99126.1,67,104]},"mvBase":{"2":[-479,3,3],"328":[75302.15,48,62],"477":[46093.55,31,49],"503":[126023.95,76,101],"514":[73587.5,45,76],"544":[99126.1,67,104]},"spH":[0,0,1078,501.1,829,8803.7,2936,0,0,0,6965.7,0,3009.6],"lyH":[0,1198,8855,2569.1,6571,999,2589,899,2399.1,6717.01,19816,8000,4128],"sp":1078,"ly":10053},"12":{"v":{"2":null,"313":"Fernanda","355":"Evaristo","437":"Beatriz","478":"Eduarda","491":"Ana"},"it":[[2118,"491",11,"TEDDY:PEND HRT LROS/ROS",1,1190,1190]],"hr":[0,0,1190,0,0,0,0,0,0,0,0,0,0],"d":[5937,7286,3852,1947,15384,8924,8569,8678,5662,10448,13822,13062,1290,4033,18938,5742,8183,9453,24045.5,19752.1,24121,1190],"mv":{"2":[0,3,3],"313":[0,1,1],"355":[69862.0,39,60],"437":[29369.1,26,28],"478":[65651.1,61,67],"491":[55436.4,45,58]},"mvBase":{"2":[0,3,3],"313":[0,1,1],"355":[69862.0,39,60],"437":[29369.1,26,28],"478":[65651.1,61,67],"491":[54246.4,44,57]},"spH":[0,698,929,0,0,0,829,4170,2544,0,0,5806,4691],"lyH":[0,899,0,599,3148,799,0,6872.35,1790,16566,3839,4086,3190],"sp":1627,"ly":899},"13":{"v":{"319":"Stefani","391":"Carolina","506":"Maria","507":"Bia"},"it":[[1999,"507",11,"STILLA:PE STUD RD WHITE/GOS",1,629,629],[1999,"507",11,"UNA:PEND SP DC WHITE/GOS",1,979,979],[2000,"507",12,"STILLA:PE STUD RD WHITE/ROS",1,629,629]],"hr":[0,0,1608,629,0,0,0,0,0,0,0,0,0],"d":[2088,4498,10306,4844,5053,5383,7407,6198,8521,7642,14312,15266,7161,4556,7272,22561,8421,14905,14957.7,20392.05,16139,2237],"mv":{"319":[56580.5,44,60],"391":[71334.05,58,71],"506":[15358,15,20],"507":[66848.2,48,67]},"mvBase":{"319":[56580.5,44,60],"391":[71334.05,58,71],"506":[15358,15,20],"507":[64611.2,46,64]},"spH":[0,0,1908,0,2827,0,1558,0,0,0,979,0,0],"lyH":[0,0,0,19259.4,3080,599,2624.05,1298,1398,1290,3343.05,1697,0],"sp":1908,"ly":0},"14":{"v":{"2":null,"337":"Beatriz","386":"Gabriela","431":"Kelly","454":"Sara","505":"Cibele","535":"Giullia"},"it":[[1727,"505",12,"UNA:PULSEIRA S ANGELIC BLU/RHS",1,1490,1290],[1726,"535",10,"MP BELLA:BRINCOS DE PRESSAO DROP EMER/GO",1,829,729],[1728,"535",12,"CONSTELLA:PE STUD CZ WHITE/ROS",1,729,729]],"hr":[0,829,0,2219,0,0,0,0,0,0,0,0,0],"d":[19325,6042,0,11337,14312,3928,5048,629,4985,7367,8048,12766,14223,23897,7674,9734,19990,24753,13515,14684,25746,3048],"mv":{"2":[3090.0,6,13],"337":[77157.0,31,55],"386":[29647.0,17,26],"431":[-3769.0,1,1],"454":[55095.0,34,51],"505":[56020.0,36,48],"535":[33811.0,26,32]},"mvBase":{"2":[3090.0,6,13],"337":[77157.0,31,55],"386":[29647.0,17,26],"431":[-3769.0,1,1],"454":[55095.0,34,51],"505":[54530.0,35,47],"535":[32253.0,24,30]},"spH":[0,0,1308,0,0,0,0,0,479,1558,4329,0,0],"lyH":[0,2197,2180,4259,0,1897,0,0,1290,0,3098,10479,3200],"sp":1308,"ly":4377},"15":{"v":{"2":null,"412":"Claudiene","448":"Gisele","457":"Carolina","499":"Marileide"},"it":[[1312,"412",null,"IDYLLIA:BRINCOS DE PRESSAO BL/GR MUL/GOS",-1,1043,1490],[5002,"412",10,"2026 CAPSULE:ANGELIC CRY/RHS",1,1690,1690],[5003,"412",12,"HYPERBOLA:BRINCOS DE PRESSAO CRE/MIX",1,1690,1690],[5003,"412",12,"HYPERBOLA:PULSEIRA WHITE/MIX S",1,1290,1290],[5004,"412",12,"HYPERBOLA:MB PGO/WHITE/PGO",1,3200,3200],[5005,"412",12,"UNA:CONJUNTO ALL AROUND CRY/RHS",1,3230,3400]],"hr":[0,1690,1937,6430,0,0,0,0,0,0,0,0,0],"d":[10619,3097,9037,11692,12559,8799,4449,9717,10195,6514,11394,6500,7235,12232,7970,10651,13394,11900,27374,8522,22963,10057],"mv":{"2":[0.0,6,10],"412":[92345.0,62,93],"448":[57742.0,41,55],"457":[30573.0,27,33],"499":[56210.0,40,59]},"mvBase":{"2":[0.0,6,10],"412":[82288.0,58,88],"448":[57742.0,41,55],"457":[30573.0,27,33],"499":[56210.0,40,59]},"spH":[0,0,0,598,0,1490,629,629,2519,0,2105,0,0],"lyH":[0,0,4807,4846,3399,2800,799,3987,2689,1619,1897,2497,329],"sp":0,"ly":4807},"16":{"v":{"16":"Daiane","350":"Rosana","352":"Mileide","405":"Patrícia","432":"Letícia"},"it":[[2634,"16",11,"UNA:COLAR RND CRY/RHS",1,1700,1890],[2635,"16",12,"MP MAGIC:BRINCOS DE PRESSAO WHITE/GOS",1,560,629],[2633,"405",11,"MATRIX:LS RED/WHITE/PRO",1,2800,2800],[2636,"432",12,"STILLA:SET WHI/RHS",1,1000,1090]],"hr":[0,0,4500,1560,0,0,0,0,0,0,0,0,0],"d":[10266,1490,8565,17675,15253,6648,12146,5315,18216,10749,9260,20693,2892,3876,8275,21626,30639,33558,17292.5,12943,18025.1,6060],"mv":{"16":[74597.1,56,94],"350":[1190,1,1],"352":[67808.0,37,54],"405":[84356.5,54,78],"432":[63513.0,50,62]},"mvBase":{"16":[72337.1,54,92],"350":[1190,1,1],"352":[67808.0,37,54],"405":[81556.5,53,77],"432":[62513.0,49,61]},"spH":[0,0,0,5174,3528.2,1890,1490,0,0,0,1908,0,0],"lyH":[0,0,3987,5415,1328,799,0,0,0,3599,979,3259,1141],"sp":0,"ly":3987},"17":{"v":{"384":"Nélia","441":"Juliana","450":"Danieskhy","508":"Jessica","549":"Tatiane"},"it":[[5174,"508",11,"CHROMA:BRINCOS DE PRESSAO MINI HOOP GRE/",1,929,929],[5176,"508",12,"STILLA:BRINCOS DE PRESSAO WHITE/ROS",1,929,929],[5177,"508",12,"MESMERA:BRINCOS DE PRESSAO WHI/GOS",1,729,729]],"hr":[0,0,929,1658,0,0,0,0,0,0,0,0,0],"d":[5025,8107,14335,5442,16076,11123,6006,12111,14883,10896,6834,12499,14113,14686,16292,20818,5645,23060,25711,19128,23313,2587],"mv":{"384":[43599,28,41],"441":[42517.0,40,46],"450":[34136.0,32,40],"508":[128387.0,85,120],"549":[40051.0,29,37]},"mvBase":{"384":[43599,28,41],"441":[42517.0,40,46],"450":[34136.0,32,40],"508":[125800.0,82,117],"549":[40051.0,29,37]},"spH":[0,0,829,929,4379,6090,0,150,0,0,1558,567,1790],"lyH":[0,1890,1208,0,2488,1889,599,10068,5380,5369,2477,4798,928],"sp":829,"ly":3098},"18":{"v":{"436":"Jullia","449":"Andréa","470":"Cris","513":"Thais","539":"Vitoria","550":"Cristina"},"it":[[1744,"449",11,"UNA:BRINCOS DE PRESSAO WHITE/RHS",1,929,929],[1744,"449",11,"SWAN:COLAR CZMO/ROS",2,929,929],[1747,"449",12,"MATRIX:BRINCOS DE PRESSAO MN HOOP MATRIX",1,399,399],[1746,"513",12,"UNA:CONJUNTO S ANGELIC SMALL MOTIF CRY/G",1,2300,2800]],"hr":[0,0,2787,2699,0,0,0,0,0,0,0,0,0],"d":[9757,3517,6954,10492,8498,8028,5367,11526,16222,4307,8267,9573,3548,13275,9718,12577,11158,16195,14761,2288,8061,5486],"mv":{"436":[42876.0,40,54],"449":[72199.0,56,84],"470":[-699,0,0],"513":[44400.0,33,47],"539":[41778.0,29,39],"550":[-979,2,2]},"mvBase":{"436":[42876.0,40,54],"449":[69013.0,54,80],"470":[-699,0,0],"513":[42100.0,32,46],"539":[41778.0,29,39],"550":[-979,2,2]},"spH":[0,1290,0,0,2060,0,0,70,1658,2277,0,0,2363],"lyH":[0,1398,5948,2400,2589,0,0,0,5968,2277,0,3397,699],"sp":1290,"ly":7346},"19":{"v":{"469":"Gabriela","512":"Carla","518":"Maria","524":"Ariele","538":"Kályta"},"it":[[1123,"518",12,"DEXTERA:PULSEIRA TAG CRE/GOS S",1,980,1190],[1118,"524",10,"RE STILLA:ANEL COCR WHITE/UPD 55",1,829,829],[1119,"524",10,"DEXTERA:BRINCOS DE PRESSAO HOOP CRY/GOS",1,1190,1190],[1120,"524",10,"IDYLLIA:AMULETO PEQUENO RED/PRE",2,549,549],[1121,"524",11,"UNA:COLAR CZWH/CRY/RHS",1,929,929],[1122,"524",11,"UNA:PULSEIRA CRY/RHS M",1,1490,1490],[1124,"538",12,"MESMERA:COLAR Y WHI/GOS",1,979,979]],"hr":[0,3117,2419,1959,0,0,0,0,0,0,0,0,0],"d":[5596,3759,4645,5819,12695,4699,3709,3617,9811,9017,6531,12346,11699,4544,2754,17387,17315,20749.75,12972.7,12923.1,14854.2,7495],"mv":{"469":[33746.2,28,38],"512":[-1793,0,0],"518":[39032.3,35,50],"524":[62057.1,45,62],"538":[71895.15,45,63]},"mvBase":{"469":[33746.2,28,38],"512":[-1793,0,0],"518":[38052.3,34,49],"524":[56521.1,40,56],"538":[70916.15,44,62]},"spH":[0,0,0,249,0,929,0,0,847,729,0,0,0],"lyH":[0,0,0,0,0,0,0,0,0,0,0,0,0],"sp":0,"ly":0},"20":{"v":{"474":"Jade","497":"Ana","515":"Ingrid","536":"Karol"},"it":[[1121,"536",11,"MATRIX:ALL ARD PIN/GOS",1,2100,2100],[1122,"536",11,"RE MATRIX:PULSEIRA S WHITE/GOS M",1,1690,1690],[1122,"536",11,"GEMA:COLAR OMBRE MUL/GOS",1,1790,1790],[1123,"536",12,"MP CHROMA:BRINCOS DE PRESSAO MN HOOP DRO",1,836.1,929],[1123,"536",12,"GEMA:PULSEIRA DANGLING MUL/GOS",1,1161,1290],[1123,"536",12,"MP CHROMA:PULSEIRA FLEXI MUL/GOS",1,746.1,829]],"hr":[0,0,5580,2743.2,0,0,0,0,0,0,0,0,0],"d":[9357,9631,6637,6269,5716,8698,24740,8403,6429,10338,9764,9016,7736,2249,4599,12727,25404,8718.55,16462.4,18901.45,34644.01,8323.2],"mv":{"474":[64505.75,30,57],"497":[60966.05,29,46],"515":[55261.4,29,55],"536":[74029.41,46,72]},"mvBase":{"474":[64505.75,30,57],"497":[60966.05,29,46],"515":[55261.4,29,55],"536":[65706.21,43,66]},"spH":[0,0,0,0,0,899.1,0,0,3700,0,0,0,0],"lyH":[0,0,0,0,0,0,0,0,0,0,0,0,0],"sp":0,"ly":0},"21":{"v":{"519":"Myrella","522":"Lutiana","523":"Gabriela","548":"Analice"},"it":[[387,"523",10,"SHIMMER:BP PEN GRETC/GOS",1,338,349],[389,"523",12,"MP UNA:PULSEIRA CLOVER SP DC FANGR/RHS M",1,979,979]],"hr":[0,338,0,979,0,0,0,0,0,0,0,0,0],"d":[11899,4564,6992,4486,10658,8296,6177,11794,16153,9678,7622,8116,8287,2587,13937,8441,11621,12594,9568.93,7164,14308.5,1317],"mv":{"519":[62271,45,63],"522":[52571.0,35,49],"523":[56507.5,48,66],"548":[24909.93,20,28]},"mvBase":{"519":[62271,45,63],"522":[52571.0,35,49],"523":[55190.5,46,64],"548":[24909.93,20,28]},"spH":[0,929,0,1238.4,1600,3616,2889,2487,0,929,0,249,0],"lyH":[0,0,0,0,0,0,0,0,0,0,0,0,0],"sp":929,"ly":0},"22":{"v":{"2":null,"532":"Sandy","545":"Leticia","546":"Sabrina"},"it":[],"hr":[0,0,0,0,0,0,0,0,0,0,0,0,0],"d":[620,5325,979,5273,4970,4640,7285,12488,1078,15945,8615,12444,2803,13653,12790,8478,16874,12801.05,15834.2,10246.1,20535.6,0],"mv":{"2":[4394,5,7],"532":[86010.2,72,98],"545":[61402.7,48,64],"546":[41870.05,36,51]},"mvBase":{"2":[4394,5,7],"532":[86010.2,72,98],"545":[61402.7,48,64],"546":[41870.05,36,51]},"spH":[0,0,479,0,5335,1290,479,2471,0,3188,4287.3,729,0],"lyH":[0,0,0,0,0,0,0,0,0,0,0,0,0],"sp":479,"ly":0},"23":{"v":{"2":null,"533":"Vanessa","534":"Sheila","537":"Isabel","542":"Kelly"},"it":[[416,"537",10,"UNA:ALL ARD S ANGELIC BLU/RHS",1,1790,1790],[417,"537",10,"SUBLIMA:PEND S LAYER CRY/RHS",1,1190,1190],[418,"537",11,"MESMERA:PULSEIRA WHITE/GOS M",1,1190,1190],[418,"537",11,"UNA:PULSEIRA CRY/RHS M",1,1490,1490],[418,"537",11,"GWP_Green Puffy Pouch",1,0.01,0.01]],"hr":[0,2980,2680,0,0,0,0,0,0,0,0,0,0],"d":[4558,4612,15968,1608,6704,8144,10209,15242,4026,8803,15723,20476,4217,21535,12517,3794,28797,24041,16768,17107,34096,5660],"mv":{"2":[-2848,0,0],"533":[57213.0,48,69],"534":[78858.0,55,78],"537":[60477.0,46,57],"542":[90905.0,61,89]},"mvBase":{"2":[-2848,0,0],"533":[57213.0,48,69],"534":[78858.0,55,78],"537":[54817.0,43,52],"542":[90905.0,61,89]},"spH":[0,629,878,0,1492,0,629,0,4376,979,2648,4590,0],"lyH":[0,0,0,0,0,0,0,0,0,0,0,0,0],"sp":1507,"ly":0}}}
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = v => (v<0?'−':'')+'R$ ' + Math.round(Math.abs(v)).toLocaleString('pt-BR');
+const K = v => v >= 1000 ? (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil' : String(Math.round(v));
+const P = v => Math.round(v*100) + '%';
+const f2 = x => x.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct1 = x => (x*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const N = v => Math.round(v).toLocaleString('pt-BR');
+const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const cfg = JSON.parse($('config').textContent);
+const D = JSON.parse($('dados').textContent);
+
+function parseDia(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fatorDia(d){
+  const fim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), Pz=cfg.pesos||{};
+  const dias=[];for(let x=d.getDate();x<=fim;x++)dias.push(iso(new Date(d.getFullYear(),d.getMonth(),x)));
+  if(dias.every(k=>k in Pz)){const s=dias.reduce((a,k)=>a+Pz[k],0);return {f:s?Pz[dias[0]]/s:0,txt:'peso do dia '+String(Pz[dias[0]]).replace('.',',')+'% de '+s.toFixed(2).replace('.',',')+'% que restam no mês'}}
+  const n=Math.max(dias.filter(k=>!cfg.fechadoEm.includes(k)).length,1);return {f:1/n,txt:'dividido por '+n+' dias de loja aberta até o fim do mês'};
+}
+// categoria e coleção a partir da descrição do Microvix
+function setor(d){const s=' '+d.split(':').slice(1).join(':')+' ';
+  if(/EYEWEAR/.test(s))return 'Óculos';
+  if(/\b(BP|RB) PEN\b|REFILL|BALLPOINT/.test(' '+d))return 'Canetas';
+  if(/BRINCOS|\bPE\b|\bEC\b|\bER\b/.test(s))return 'Brincos';
+  if(/CONJUNTO|\bSET\b/.test(s))return 'Conjuntos';
+  if(/ANEL|\bRING\b/.test(s))return 'Anéis';
+  if(/PULSEIRA|\bTB\b|\bTN\b|\bTS\b|SOFT|ALL ARD|\bMB\b|\bFP\b/.test(s))return /\bMB\b|\bFP\b/.test(s)?'Relógios':'Pulseiras';
+  if(/COLAR|PEND|GARGANTILHA|PINGENTE|STRAND|\bPNB\b/.test(s))return 'Colares';
+  if(!d.includes(':')||/KRIS BEAR|TEDDY|BEAUTY|ZODIAC|FLORERE|HOLIDAY|SIGNUM|IDYLLIA:(FOX|AMULETO)/.test(d))return 'Decoração';
+  return 'Outros';}
+function colecao(d){if(!d.includes(':'))return 'Outros';let c=d.split(':')[0].replace(/^(RE|MP)\s+/,'').trim();return c.charAt(0)+c.slice(1).toLowerCase();}
+
+const dia=parseDia(D.dia), hor=dia.getDay()===0?cfg.horarios.domingo:cfg.horarios.semana, hA=+hor[0].slice(0,2), hF=+hor[1].slice(0,2);
+const fd=fatorDia(dia), nDia=dia.getDate();
+const upd=new Date(D.atualizado), hm=upd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const nomeDia=DIAS[dia.getDay()]+', '+String(nDia).padStart(2,'0')+'/'+String(dia.getMonth()+1).padStart(2,'0');
+const fechou=iso(new Date())!==D.dia || new Date().getHours()>=hF;
+const semana=DIAS[dia.getDay()].split('-')[0];
+
+// monta cada loja
+const L=D.lojas.map(l=>{
+  const m=D.mvx[l.c], ign=c=>m.v[c]==null;
+  const its=m.it.map(([n,vc,h,desc,qtd,v,vt])=>({n,vc,h,desc,qtd,v,vt,vend:m.v[vc]||'Loja',setor:setor(desc),col:colecao(desc)}));
+  const total=m.d[nDia-1];
+  const ateOntem=m.d.slice(0,nDia-1).reduce((a,b)=>a+b,0);
+  const metaMes=l.meta;
+  const meta=Math.max(metaMes-ateOntem,0)*fd.f;
+  const pos=its.filter(i=>i.qtd>0);
+  const vendas=new Set(pos.map(i=>i.n)).size, pecas=pos.reduce((a,i)=>a+i.qtd,0);
+  const mesV=m.d.reduce((a,b)=>a+b,0);
+  const mv=Object.values(m.mv), mesN=mv.reduce((a,x)=>a+x[1],0), mesP=mv.reduce((a,x)=>a+x[2],0);
+  // equipe: quem vendeu no mês ou hoje (sem usuários de sistema)
+  const eq=Object.keys(m.v).filter(c=>!ign(c)&&((m.mv[c]&&m.mv[c][1]>0)||its.some(i=>i.vc===c&&i.qtd>0)));
+  return {...l,m,its,pos,total,ateOntem,metaMes,meta,vendas,pecas,pct:meta?total/meta:0,
+    tkm:vendas?total/vendas:0,pa:vendas?pecas/vendas:0,conv:l.fluxo?vendas/l.fluxo:null,
+    mesV,mesN,mesP,eq,sp:m.sp,ly:l.hist?m.ly:null};
+});
+const S=k=>L.reduce((a,l)=>a+(l[k]||0),0);
+const RD={total:S('total'),meta:S('meta'),vendas:S('vendas'),pecas:S('pecas'),metaMes:S('metaMes'),mesV:S('mesV'),mesN:S('mesN'),mesP:S('mesP'),sp:S('sp')};
+const comFluxo=L.filter(l=>l.fluxo), comFluxoMes=L.filter(l=>l.fluxoMes);
+RD.fluxo=comFluxo.reduce((a,l)=>a+l.fluxo,0); RD.convV=comFluxo.reduce((a,l)=>a+l.vendas,0);
+RD.fluxoMes=comFluxoMes.reduce((a,l)=>a+l.fluxoMes,0); RD.convMesN=comFluxoMes.reduce((a,l)=>a+l.mesN,0);
+const comLY=L.filter(l=>l.hist); RD.ly=comLY.reduce((a,l)=>a+l.ly,0); RD.lyAtual=comLY.reduce((a,l)=>a+l.total,0);
+
+const k=(t,v,s,ok)=>'<div class="kpi"><small class="mut">'+t+'</small><b class="num">'+v+'</b><span class="'+(ok==null?'mut':ok?'good':'bad')+'">'+s+'</span></div>';
+const barra=(v,meta)=>{const mx=Math.max(meta,v)*1.08;return '<i style="width:'+Math.min(v/mx*100,100)+'%"></i><s style="left:'+(meta/mx*100)+'%;background:var(--meta)"></s>'};
+const metasHtml=(v,pares)=>pares.map(([n,x,c])=>{const f=x-v;
+  return '<div class="row"><span class="lg" style="--c:'+c+'">'+n+'</span><span class="r num"><b>'+R(x)+'</b><small class="'+(f>0?'bad':'good')+'">'+(f>0?'faltam '+R(f)+' · '+P(f/x):'batida · +'+R(-f))+'</small></span></div>'}).join('');
+const cmp=(n,v,base)=>{if(v==null)return '<div class="row"><span>'+n+'</span><span class="r mut">sem dado</span></div>';const d=base-v;return '<div class="row"><span>'+n+'</span><span class="r num"><b>'+R(v)+'</b><small class="'+(d>=0?'good':'bad')+'">'+(d>=0?'+':'−')+R(Math.abs(d))+(v>0?' ('+(d>=0?'+':'−')+P(Math.abs(d)/v)+')':'')+'</small></span></div>'};
+const kpiSet=(vendas,pecas,total,fluxo,conv,fluxoTxt)=>{const tkm=vendas?total/vendas:0, pa=vendas?pecas/vendas:0;
+  return k('Vendas',N(vendas),'atendimentos com venda')+k('Peças',N(pecas),R(pecas?total/pecas:0)+' por peça')+
+  k('TKM',R(tkm),'meta '+R(cfg.tkm),tkm>=cfg.tkm)+k('P.A.',f2(pa),'meta '+f2(cfg.pa),pa>=cfg.pa)+
+  k('Fluxo',fluxo==null?'—':N(fluxo),fluxoTxt)+k('Conversão',conv==null?'—':pct1(conv),'meta '+pct1(cfg.conversao),conv==null?null:conv>=cfg.conversao)};
+const horas=[];for(let h=hA;h<hF;h++)horas.push(h);
+const hzHtml=arr=>{const top=Math.max(...arr,1);return horas.map((h,i)=>{const v=Math.max(arr[i]||0,0);return '<div title="'+h+'h · '+R(v)+'"><em>'+(v?K(v):'')+'</em><i style="height:'+(v/top*100)+'%"></i></div>'}).join('')};
+const hxHtml=()=>horas.map(h=>'<span>'+h+'h</span>').join('');
+const WD=['D','S','T','Q','Q','S','S'];
+const LYC=cfg.ly2025||{};
+const lyDe=cs=>{const a=Array(nDia).fill(0);let tem=false;cs.forEach(c=>{const x=LYC[c];if(x){tem=true;for(let i=0;i<nDia;i++)a[i]+=x[i]||0}});return tem?a:null};
+const miniHtml=(d,ly)=>{const n=d.length;const mx=Math.max(...d,...(ly||[]),1);
+  let h=d.map((v,i)=>'<div title="'+(i+1)+'/12 · 2026 '+R(v)+(ly?' · 2025 '+R(ly[i]):'')+'"><em>'+(v>0?(v>=1000?Math.round(v/1000)+'k':Math.round(v)):'')+'</em><i class="'+(i===n-1?'hj':'')+'" style="height:'+(Math.max(v,0)/mx*100)+'%"></i></div>').join('');
+  if(ly){const pts=ly.map((v,i)=>((i+.5)/n*100).toFixed(2)+','+(100-Math.max(v,0)/mx*100).toFixed(2)).join(' ');
+    h+='<svg class="ly" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="#6b6b6b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    h+=ly.map((v,i)=>'<span class="dot" style="left:'+((i+.5)/n*100).toFixed(2)+'%;bottom:calc((100% - 18px)*'+(Math.max(v,0)/mx).toFixed(4)+')"></span>').join('');}
+  return h};
+const minxHtml=d=>d.map((v,i)=>{const w=new Date(dia.getFullYear(),dia.getMonth(),i+1).getDay();return '<span'+(w===0?' class="dom"':'')+'>'+(i+1)+'<small>'+WD[w]+'</small></span>'}).join('');
+const resHtml=(d,ly,nota)=>{if(!ly||nDia<2)return '';const a=d.slice(0,nDia-1).reduce((x,y)=>x+y,0),b=ly.slice(0,nDia-1).reduce((x,y)=>x+y,0);if(!b)return '';const df=a/b-1;
+  return '1 a '+String(nDia-1).padStart(2,'0')+'/12: 2026 <b>'+R(a)+'</b> · 2025 <b>'+R(b)+'</b> <span class="'+(df>=0?'good':'bad')+'">('+(df>=0?'+':'−')+P(Math.abs(df))+')</span>'+(nota||'')};
+
+// ===== REDE =====
+$('upd').textContent='Atualizado em '+String(upd.getDate()).padStart(2,'0')+'/'+String(upd.getMonth()+1).padStart(2,'0')+' às '+hm;
+$('hk').textContent=(fechou?'Fechado · ':'Ao vivo · ')+nomeDia;
+$('hv').textContent=R(RD.total);
+$('hm').innerHTML='Meta do dia <b>'+R(RD.meta)+'</b>';
+const bat=L.filter(l=>l.total>=l.meta).length;
+$('hh').textContent=bat+' de '+L.length+' lojas bateram a meta do dia.';
+$('hu').textContent='Dados lidos às '+hm;
+$('hojeinfo').textContent=nomeDia;
+$('tv').textContent=R(RD.total);$('tp').textContent=P(RD.total/RD.meta);
+$('bar').innerHTML=barra(RD.total,RD.meta);
+$('metas').innerHTML=metasHtml(RD.total,[['Meta do dia',RD.meta,'var(--meta)']]);
+$('comp').innerHTML=cmp('Mesma '+semana+' do ano passado<br><small class="mut">'+D.anoPassado.slice(8,10)+'/'+D.anoPassado.slice(5,7)+'/'+D.anoPassado.slice(0,4)+' · '+D.compTxt+' · só as '+comLY.length+' lojas que já existiam</small>',RD.ly,RD.lyAtual)+
+  cmp('Mesma '+semana+' da semana passada<br><small class="mut">'+D.compTxt+' · 18 lojas</small>',RD.sp,RD.total);
+$('kpis').innerHTML=kpiSet(RD.vendas,RD.pecas,RD.total,RD.fluxo,RD.fluxo?RD.convV/RD.fluxo:null,'entradas · '+comFluxo.length+' lojas com contador');
+$('kpinota').textContent='Conversão da rede só com as lojas que têm leitura da Virtual Gate hoje ('+comFluxo.length+' de '+L.length+'). A Virtual Gate conta até a hora anterior.';
+
+const ord=L.slice().sort((a,b)=>b.pct-a.pct);
+$('rkl').innerHTML=ord.map((l,i)=>{const f=l.meta-l.total, ok=f<=0;
+  return '<button class="lj" type="button" data-loja="'+esc(l.c)+'"><span class="pos">'+(i+1)+'º</span><span>'+
+    '<span class="nm">'+esc(l.nome)+'</span><div class="ln">'+l.vendas+' vendas · '+l.pecas+' peças · P.A. '+f2(l.pa)+' · TKM '+R(l.tkm)+'</div>'+
+    '<div class="pg"><i class="'+(ok?'ok':'')+'" style="width:'+Math.min(l.pct*100,100)+'%"></i></div>'+
+    '<div class="ln">Fluxo '+(l.fluxo==null?'—':l.fluxo)+' · Conversão '+(l.conv==null?'—':pct1(l.conv))+' · '+(ok?'<span class="good">meta batida</span>':'faltam '+R(f))+'</div></span>'+
+    '<span class="r num"><b>'+R(l.total)+'</b><span class="pc">'+P(l.pct)+'</span><span class="chev" aria-hidden="true">›</span></span></button>'}).join('');
+
+const hr=horas.map((h,i)=>L.reduce((a,l)=>a+(l.m.hr[h-9]||0),0));
+$('hz').innerHTML=hzHtml(hr);$('hx').innerHTML=hxHtml();
+
+// mês da rede
+$('mesinfo').textContent='01/12 a '+String(nDia).padStart(2,'0')+'/12';
+$('mv').textContent=R(RD.mesV);$('mp').textContent=P(RD.mesV/RD.metaMes);
+$('mbar').innerHTML=barra(RD.mesV,RD.metaMes);
+$('mmetas').innerHTML=metasHtml(RD.mesV,[['Meta do mês',RD.metaMes,'var(--meta)']]);
+$('mkpis').innerHTML=kpiSet(RD.mesN,RD.mesP,RD.mesV,RD.fluxoMes,RD.fluxoMes?RD.convMesN/RD.fluxoMes:null,'entradas · '+comFluxoMes.length+' lojas com contador');
+const diasRede=Array.from({length:nDia},(_,i)=>L.reduce((a,l)=>a+l.m.d[i],0));
+const lyRede=lyDe(L.map(l=>l.c));$('mini').innerHTML=miniHtml(diasRede,lyRede);$('minx').innerHTML=minxHtml(diasRede);{const LH=L.filter(l=>LYC[l.c]);const dH=Array.from({length:nDia},(_,i)=>LH.reduce((a,l)=>a+l.m.d[i],0));$('mres').innerHTML=resHtml(dH,lyRede,'<br>Comparação só das '+LH.length+' lojas que já existiam em 2025.');}
+$('mlojas').innerHTML=L.slice().sort((a,b)=>b.mesV/b.metaMes-a.mesV/a.metaMes).map(l=>{const pc=l.mesV/l.metaMes, fm=l.metaMes-l.mesV, tk=l.mesN?l.mesV/l.mesN:0, pa=l.mesN?l.mesP/l.mesN:0, cv=l.fluxoMes?l.mesN/l.fluxoMes:null;
+  return '<div class="mv"><div class="t"><span class="nm">'+esc(l.nome)+'</span><span class="num"><b>'+R(l.mesV)+'</b><span class="pc">'+P(pc)+'</span></span></div>'+
+  '<div class="pg"><i class="'+(fm<=0?'ok':'')+'" style="width:'+Math.min(pc*100,100)+'%"></i></div>'+
+  '<div class="ln">'+(fm>0?'Faltam <b>'+R(fm)+'</b> para a meta de '+R(l.metaMes):'<span class="good">Meta do mês batida</span>')+'</div>'+
+  '<div class="ln">'+N(l.mesN)+' vendas · '+N(l.mesP)+' peças · P.A. <b class="'+(pa>=cfg.pa?'good':'bad')+'">'+f2(pa)+'</b> · TKM <b class="'+(tk>=cfg.tkm?'good':'bad')+'">'+R(tk)+'</b> · Fluxo '+(l.fluxoMes==null?'—':N(l.fluxoMes))+' · Conv. '+(cv==null?'—':'<b class="'+(cv>=cfg.conversao?'good':'bad')+'">'+pct1(cv)+'</b>')+'</div></div>'}).join('');
+
+$('fonte').textContent='Vendas do Microvix (cupons e itens, devoluções descontadas), fluxo da Virtual Gate e disparos do DITO, lidos às '+hm+'. Meta do dia de cada loja = o que falta da meta do mês × '+fd.txt+'.';
+
+// ===== DETALHE DA LOJA =====
+function abre(c){
+  const l=L.find(x=>x.c===c); if(!l)return;
+  const pos=ord.indexOf(l)+1;
+  $('dk').textContent=(fechou?'Fechado · ':'Ao vivo · ')+nomeDia;
+  $('dn').textContent=l.nome;
+  $('dv').textContent=R(l.total);
+  $('dm').innerHTML='Meta do dia <b>'+R(l.meta)+'</b>';
+  $('dpos').textContent=pos+'º no ranking da rede · loja aberta das '+hA+'h às '+hF+'h.';
+  $('daviso').hidden=!l.aviso; $('daviso').textContent=l.aviso||'';
+  $('dtv').textContent=R(l.total);$('dtp').textContent=P(l.pct);
+  $('dbar').innerHTML=barra(l.total,l.meta);
+  $('dmetas').innerHTML=metasHtml(l.total,[['Meta do dia',l.meta,'var(--meta)']]);
+  $('dcomp').innerHTML=cmp('Mesma '+semana+' do ano passado<br><small class="mut">'+D.compTxt+'</small>',l.ly,l.total)+cmp('Mesma '+semana+' da semana passada<br><small class="mut">'+D.compTxt+'</small>',l.sp,l.total);
+  $('dkpis').innerHTML=kpiSet(l.vendas,l.pecas,l.total,l.fluxo,l.conv,l.fluxo==null?'sem leitura da Virtual Gate':'entradas no dia · Virtual Gate');
+
+  const vend=l.eq.map(c=>{const it=l.its.filter(i=>i.vc===c);const p=it.filter(i=>i.qtd>0);
+    return {c,nome:l.m.v[c],its:it,v:it.reduce((a,i)=>a+i.v*i.qtd,0),vendas:new Set(p.map(i=>i.n)).size,pecas:p.reduce((a,i)=>a+i.qtd,0)}}).sort((a,b)=>b.v-a.v);
+  const top=Math.max(...vend.map(x=>x.v),1);
+  $('drk').innerHTML=vend.map((x,i)=>{const pa=x.vendas?x.pecas/x.vendas:0, sh=l.total>0?x.v/l.total:0;
+    return '<details class="vd"><summary><span class="av" style="--p:'+Math.max(x.v,0)/top*100+'"><b>'+esc(x.nome[0])+'</b>'+(i===0&&x.v>0?'<sup>1º</sup>':'')+'</span>'+
+    '<span><span class="nm">'+esc(x.nome)+'</span><div class="ln">'+x.vendas+(x.vendas===1?' venda · ':' vendas · ')+x.pecas+(x.pecas===1?' peça':' peças')+' · P.A. '+f2(pa)+' · TKM '+R(x.vendas?x.v/x.vendas:0)+'</div>'+
+    '<div class="pg"><i style="width:'+Math.max(x.v,0)/top*100+'%"></i></div><div class="ln">'+P(sh)+' da venda da loja hoje</div></span>'+
+    '<span class="r num"><b>'+R(x.v)+'</b></span></summary>'+
+    '<ul>'+(x.its.length?x.its.map(i=>'<li><span>'+(i.h!=null?i.h+'h · ':'')+(Math.abs(i.qtd)>1?Math.abs(i.qtd)+'× ':'')+esc(i.desc)+'</span><span class="num '+(i.qtd<0?'bad':'')+'">'+(i.qtd<0?'−':'')+R(Math.abs(i.v*i.qtd))+'</span></li>').join(''):'<li class="mut">Sem vendas hoje</li>')+'</ul></details>'}).join('')||'<p class="mut">Nenhuma venda hoje.</p>';
+
+  $('dhz').innerHTML=hzHtml(horas.map(h=>l.m.hr[h-9]||0));$('dhx').innerHTML=hxHtml();
+
+  const md=cfg.disparosDia;
+  $('dditoinfo').textContent='meta '+md+' por vendedora · DITO';
+  $('ddt').innerHTML=l.eq.map(c=>({c,nome:l.m.v[c],f:D.dito[c]??0})).sort((a,b)=>b.f-a.f).map(x=>{const d=x.f-md;
+    return '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span class="nm">'+esc(x.nome)+'</span><span class="num"><b>'+x.f+'</b> <span class="mut">de '+md+'</span><span class="pc">'+P(x.f/md)+'</span></span></div>'+
+    '<div class="pg"><i class="'+(d>=0?'ok':'')+'" style="width:'+Math.min(x.f/md*100,100)+'%"></i></div>'+
+    '<div class="ln"><span class="'+(d>=0?'good':'bad')+'">'+Math.abs(d)+(d>=0?' acima':' abaixo')+' da meta</span></div></div>'}).join('');
+
+  const pos2=l.pos, trocas=l.its.filter(i=>i.qtd<0);
+  $('dsaiuinfo').textContent=l.pecas+' peças';
+  const linha=i=>{const off=i.vt>0&&i.v<i.vt;
+    return '<div class="it"><div><div class="d">'+esc(i.desc)+'</div><div class="m">'+(i.h!=null?'<b>'+i.h+'h</b> · ':'')+esc(i.setor)+' · '+esc(i.vend)+'</div></div>'+
+      '<div class="r num">'+(off?'<s>'+R(i.vt*Math.abs(i.qtd))+'</s>':'')+'<b class="'+(i.qtd<0?'bad':'')+'">'+(i.qtd<0?'−':'')+R(Math.abs(i.v*i.qtd))+'</b>'+
+      '<small class="mut">'+(off?'<span class="off">−'+Math.round((1-i.v/i.vt)*100)+'%</span>':'')+Math.abs(i.qtd)+' peça'+(Math.abs(i.qtd)>1?'s':'')+'</small></div></div>'};
+  $('dits').innerHTML=pos2.slice().sort((a,b)=>(b.h??0)-(a.h??0)||b.v-a.v).map(linha).join('')||'<p class="mut" style="margin:4px 0">Nenhuma peça vendida hoje.</p>';
+  const orig=pos2.reduce((a,i)=>a+i.vt*i.qtd,0), vendido=pos2.reduce((a,i)=>a+i.v*i.qtd,0), nd=pos2.filter(i=>i.v<i.vt).length;
+  $('dtot').innerHTML='<div><small>Preço original</small><b class="num">'+R(orig)+'</b></div><div><small>Desconto</small><b class="num bad">−'+R(Math.max(orig-vendido,0))+'</b><span class="mut" style="font-size:12px">'+
+    (orig?(Math.max(orig-vendido,0)/orig*100).toLocaleString('pt-BR',{maximumFractionDigits:1}):0)+'% · em '+nd+' de '+l.pecas+' peças</span></div><div><small>Vendido</small><b class="num">'+R(vendido)+'</b></div>';
+  $('dtrocas').innerHTML=trocas.length?trocas.map(linha).join(''):'<p class="mut" style="margin:4px 0">Nenhuma troca hoje.</p>';
+  const grp=(f,q)=>{const g={};pos2.forEach(i=>g[f(i)]=(g[f(i)]||0)+(q?i.qtd:i.v*i.qtd));return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+  const cs=grp(i=>i.setor),cm=cs[0]?.[1]||1;
+  $('dcats').innerHTML=cs.map(([n,v])=>'<div class="cat"><span>'+esc(n)+'</span><i style="width:'+(v/cm*100)+'%"></i><b class="num">'+R(v)+'</b></div>').join('');
+  const co=grp(i=>i.col,1),om=co[0]?.[1]||1;
+  $('dcols').innerHTML=co.map(([n,v])=>'<div class="cat"><span>'+esc(n)+'</span><i style="width:'+(v/om*100)+'%;background:var(--super)"></i><b class="num">'+v+'</b></div>').join('');
+
+  // mês da loja
+  $('dmesinfo').textContent='01/12 a '+String(nDia).padStart(2,'0')+'/12';
+  $('dmv').textContent=R(l.mesV);$('dmp').textContent=P(l.mesV/l.metaMes);
+  $('dmbar').innerHTML=barra(l.mesV,l.metaMes);
+  $('dmmetas').innerHTML=metasHtml(l.mesV,[['Meta do mês',l.metaMes,'var(--meta)']]);
+  $('dmkpis').innerHTML=kpiSet(l.mesN,l.mesP,l.mesV,l.fluxoMes,l.fluxoMes?l.mesN/l.fluxoMes:null,l.fluxoMes==null?'sem contador':'entradas no mês · Virtual Gate');
+  {const dd=l.m.d.slice(0,nDia),ly=lyDe([l.c]);$('dmini').innerHTML=miniHtml(dd,ly);$('dminx').innerHTML=minxHtml(dd);$('dres').innerHTML=resHtml(dd,ly);$('dlg2').style.display=ly?'':'none';}
+  const mvs=l.eq.map(c=>({nome:l.m.v[c],x:l.m.mv[c]||[0,0,0]})).sort((a,b)=>b.x[0]-a.x[0]);
+  $('dmvend').innerHTML=mvs.map(({nome,x})=>{const [v,n,p]=x;
+    return '<div class="mv"><div class="t"><span class="nm">'+esc(nome)+'</span><span class="num"><b>'+R(v)+'</b><span class="pc">'+P(l.mesV?v/l.mesV:0)+' da loja</span></span></div>'+
+    '<div class="ln">'+n+' vendas · '+p+' peças · P.A. <b class="'+(n&&p/n>=cfg.pa?'good':'bad')+'">'+f2(n?p/n:0)+'</b> · TKM <b class="'+(n&&v/n>=cfg.tkm?'good':'bad')+'">'+R(n?v/n:0)+'</b></div></div>'}).join('');
+
+  $('brandsub').textContent=l.nome.toUpperCase();
+  document.body.classList.add('det'); scrollTo(0,0);
+}
+function fecha(){document.body.classList.remove('det');$('brandsub').textContent='GRUPO PL · '+L.length+' LOJAS';}
+const slug=n=>'loja-'+n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function rota(){const h=location.hash.slice(1);const l=L.find(x=>slug(x.nome)===h);if(l)abre(l.c);else{const was=document.body.classList.contains('det');fecha();if(was&&h&&$(h))$(h).scrollIntoView();}}
+$('rkl').addEventListener('click',e=>{const b=e.target.closest('[data-loja]');if(!b)return;const l=L.find(x=>x.c===b.dataset.loja);location.hash=slug(l.nome);});
+$('voltar').addEventListener('click',()=>{location.hash='lojas'});
+document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
+  if(a.hasAttribute('data-back')){e.preventDefault();location.hash='lojas';}
+  else if(a.hasAttribute('data-go')){e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth'});}});
+addEventListener('hashchange',rota); rota();
+addEventListener('claude:export',e=>e.detail.setRows('#rkl',ord.map((l,i)=>({Posição:i+1+'º',Loja:l.nome,Vendido:R(l.total),'% meta do dia':P(l.pct),Vendas:l.vendas,Peças:l.pecas,'P.A.':f2(l.pa),TKM:R(l.tkm),Fluxo:l.fluxo??'—',Conversão:l.conv==null?'—':pct1(l.conv)}))));
+}
+</script>
+</body>
+</html>
